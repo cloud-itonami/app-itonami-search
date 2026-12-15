@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-search-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSearch",
+  "ontologySha256": "69e9684a44fdb94aec99f427a8106923bc92f47ca2615f0c4b0d9f3fa6a531fe",
+  "ontologyMetadataSha256": "99ee9982409a97c5e3a627acf72046d3adc0e2542b625df3f85349b726794473",
+  "sdkTreeSha256": "4afe0c37b084318c2f0d96ed26141eba30be1a4c8d7c62b5ad29c22347a09af6",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a45aa3d6c79876767625b194e42bba71a252821a29722bd7b6101f5157b9c283"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "c1d5e33a0eecb1b445ae6ae27abfcd440e121a9e6216e2e832684935edcf5487"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ad523db46e82c2831f521f7934e3f2159cfeac846a7d40ba8b2c2a370537aa42"
+    },
+    {
+      "path": "sdk/ontology/actions/activateValidationRule.ts",
+      "sha256": "d7db977b8c9a23d1281952291eb8ba3b4aec3e1841fca74ec6b65e5d7c1b47ca"
+    },
+    {
+      "path": "sdk/ontology/actions/applyMigration.ts",
+      "sha256": "7d97a5034274524ac6cb6c786ea38ca3df0d9360207b196cacc1349745c0f8b7"
+    },
+    {
+      "path": "sdk/ontology/actions/indexSearchDocument.ts",
+      "sha256": "77e020255bda3ae3ce71c4d0bbc33a48da185ddfeffe29aed7f37b3771c82600"
+    },
+    {
+      "path": "sdk/ontology/actions/rebuildPostingsPlane.ts",
+      "sha256": "1845ffdafef896d15df14facb2eb3867cf87ce04d97fa2b43a1e6b7c9a2e84de"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyBoundedKernel.ts",
+      "sha256": "2b527b131f1c328048d0a80a7293a308e1e906c7d1b2b4e0ab18a4321b595e49"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f9283627714d5a0c3e9053fd3b214a5ea232eb84a95fb1e82738f6b6555b6637"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "b5dbb19bc6f2118f922b13489dd4edabd242edb15c4bdb671fdcc5b9bb71dbfa"
+    },
+    {
+      "path": "sdk/ontology/objects/BoundedIndex.ts",
+      "sha256": "b64c9e85324fad2e689adc402f297112a2a4627fa397cdba09125e814e6c81e9"
+    },
+    {
+      "path": "sdk/ontology/objects/BoundedSearchKernel.ts",
+      "sha256": "1992aaa7d5843b1b1d9227749acfb0cebc86783800e533b1bc2225efc8cf8a91"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationArtifact.ts",
+      "sha256": "0b296201faab258ad4d97647329699d40a05a7efd1b3337c468e4ac3a34c672b"
+    },
+    {
+      "path": "sdk/ontology/objects/PostingsPlane.ts",
+      "sha256": "31e4ebde5bfc48bc118a9051ab0bdda683b29e673bf7ab1fbce73268af29ab6f"
+    },
+    {
+      "path": "sdk/ontology/objects/SearchDocument.ts",
+      "sha256": "df5a193137d0ebdc6830345cef29cca93d26894169708925b9548fcb4cb245e1"
+    },
+    {
+      "path": "sdk/ontology/objects/ValidationRule.ts",
+      "sha256": "8c796314dc72c46446671eb0cc7ee54404fe702c44476b1dc67b8213dcb06187"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
