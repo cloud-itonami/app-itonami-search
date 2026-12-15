@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-search
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamisearch.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-search")
+  (:iri-base "https://itonami.cloud/ns/itonami-search#")
+
+  (class :itonami-search/SearchDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/title :itonami-search/body :itonami-search/indexedAt])
+    (:invariant "Entry count must not exceed 31; all keys must be closed keyword members.")
+    (:meaning "Canonical bounded typed-map structure with ≤31 entries used in bounded_index.kotoba."))
+
+  (class :itonami-search/BoundedIndex
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/entryCount :itonami-search/isClosed :itonami-search/compiledAt])
+    (:invariant "Any key not in the closed set must be rejected at construction time.")
+    (:meaning "Enforces that only a fixed set of keywords may appear as map keys."))
+
+  (class :itonami-search/PostingsPlane
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/termCount :itonami-search/queryCost :itonami-search/rebuiltAt])
+    (:invariant "Intersection result must be a subset of both input posting lists.")
+    (:meaning "Computes AND queries by intersecting sorted doc-id lists from the postings plane."))
+
+  (class :itonami-search/BoundedSearchKernel
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/backend :itonami-search/isVerified :itonami-search/verifiedAt])
+    (:invariant "For any test input, model score and kernel score must match within floating-point tolerance.")
+    (:meaning "Ensures CLJC model and Kotoba kernel produce identical results for the same input."))
+
+  (class :itonami-search/ValidationRule
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/ruleSource :itonami-search/isActive :itonami-search/lastCheckedAt])
+    (:invariant "Verification requires RUNNING the artifact, not merely compiling it.")
+    (:meaning "Confirms a compiled artifact runs correctly on both js-browser and wasm32 backends."))
+
+  (class :itonami-search/MigrationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-search/DomainGovernedArtifact])
+    (:primary-key :itonami-search/entityId)
+    (:required [:itonami-search/entityId :itonami-search/migrationName :itonami-search/version :itonami-search/appliedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A versioned migration EDN file describing schema or structure changes."))
+
+  (relation :itonami-search/documentBelongsToIndex
+    (:from :itonami-search/SearchDocument)
+    (:to :itonami-search/BoundedIndex)
+    (:foreign-key :itonami-search/entityId))
+
+  (relation :itonami-search/postingsPlaneServesIndex
+    (:from :itonami-search/PostingsPlane)
+    (:to :itonami-search/BoundedIndex)
+    (:foreign-key :itonami-search/entityId))
+
+  (relation :itonami-search/kernelValidatesKernel
+    (:from :itonami-search/BoundedSearchKernel)
+    (:to :itonami-search/BoundedIndex)
+    (:foreign-key :itonami-search/entityId))
+
+  (relation :itonami-search/ruleGovernsDocument
+    (:from :itonami-search/ValidationRule)
+    (:to :itonami-search/SearchDocument)
+    (:foreign-key :itonami-search/entityId))
+
+  (relation :itonami-search/migrationModifiesIndex
+    (:from :itonami-search/MigrationArtifact)
+    (:to :itonami-search/BoundedIndex)
+    (:foreign-key :itonami-search/entityId))
+
+  (action :itonami-search/rebuild-postings-plane
+    (:target :itonami-search/PostingsPlane)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rebuild the postings serving plane from documents or datoms."))
+
+  (action :itonami-search/verify-bounded-kernel
+    (:target :itonami-search/BoundedSearchKernel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the compiled kernel artifact on the target backend to verify correctness."))
+
+  (action :itonami-search/apply-migration
+    (:target :itonami-search/MigrationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply a versioned migration EDN to the bounded index structure."))
+
+  (action :itonami-search/activate-validation-rule
+    (:target :itonami-search/ValidationRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enable enforcement of a validation rule against search documents."))
+
+  (action :itonami-search/index-search-document
+    (:target :itonami-search/SearchDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add or update a document in the in-memory corpus for scoring."))
+
+)
