@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BoundedIndex } from './BoundedIndex.js';
+import type { ValidationRule } from './ValidationRule.js';
+import type { PostingsPlane } from './PostingsPlane.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +18,52 @@ import type {
 
 export namespace BoundedSearchKernel {
   export type PropertyKeys =
-    | 'backend'
+    | 'backendJsBrowser'
+    | 'backendWasm32'
+    | 'canonicalTargetId'
+    | 'compiledTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'kernelVersion'
+    | 'ontologyVerificationState'
+    | 'queryCostModel'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verifiedAt';
+    | 'validationDigest';
 
   export interface Links {
-    readonly validatedIndexes: BoundedIndex.ObjectSet;
+    readonly servingPostingsPlanes: PostingsPlane.ObjectSet;
+    readonly validatingRule: $SingleLinkAccessor<ValidationRule>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Backend'
+     *   display name: 'BackendJsBrowser'
      */
-    readonly backend: $PropType['string'] | undefined;
+    readonly backendJsBrowser: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BackendWasm32'
+     */
+    readonly backendWasm32: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledTimestamp'
+     */
+    readonly compiledTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +97,27 @@ export namespace BoundedSearchKernel {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'KernelVersion'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly kernelVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QueryCostModel'
+     */
+    readonly queryCostModel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,12 +130,6 @@ export namespace BoundedSearchKernel {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAt'
-     */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +160,7 @@ export interface BoundedSearchKernel extends $ObjectTypeDefinition {
     strictProps: BoundedSearchKernel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BoundedSearchKernel';
-    description: 'The capability-free search kernel from bounded_search.kotoba, compiled and verified on both backends.';
+    description: 'A capability-free kernel compiled by amu and verified by running on both js-browser and wasm32 backends.';
     displayName: 'Bounded Search Kernel';
     icon: {
       type: 'blueprint';
@@ -132,13 +169,14 @@ export interface BoundedSearchKernel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedIndexes: $ObjectMetadata.Link<BoundedIndex, true>;
+      servingPostingsPlanes: $ObjectMetadata.Link<PostingsPlane, true>;
+      validatingRule: $ObjectMetadata.Link<ValidationRule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +185,27 @@ export interface BoundedSearchKernel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Backend'
+       *   display name: 'BackendJsBrowser'
        */
-      backend: $PropertyDef<'string', 'nullable', 'single'>;
+      backendJsBrowser: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BackendWasm32'
+       */
+      backendWasm32: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledTimestamp'
+       */
+      compiledTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +239,27 @@ export interface BoundedSearchKernel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'KernelVersion'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      kernelVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QueryCostModel'
+       */
+      queryCostModel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,12 +272,6 @@ export interface BoundedSearchKernel extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAt'
-       */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.BoundedSearchKernel';
     status: 'ACTIVE';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateValidationRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,20 +47,32 @@ export namespace activateValidationRule {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastCheckedAt: {
-      displayName: 'LastCheckedAt';
+    lastEvaluatedTimestamp: {
+      displayName: 'LastEvaluatedTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    ruleSource: {
-      displayName: 'RuleSource';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleName: {
+      displayName: 'RuleName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,9 +92,11 @@ export namespace activateValidationRule {
   };
 
   /**
-   * Enable enforcement of a validation rule against search documents.
+   * Activate a validation rule by binding its SHA-256 digest to VALIDATE_AND_EXECUTE execution mode and setting egress posture.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,11 +107,15 @@ export namespace activateValidationRule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastEvaluatedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastCheckedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly ruleSource: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleName: ActionParam.PrimitiveType<'string'>;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +125,7 @@ export namespace activateValidationRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enable enforcement of a validation rule against search documents.
+     * Activate a validation rule by binding its SHA-256 digest to VALIDATE_AND_EXECUTE execution mode and setting egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateValidationRule.Params,
@@ -116,27 +140,30 @@ export namespace activateValidationRule {
 }
 
 /**
- * Enable enforcement of a validation rule against search documents.
+ * Activate a validation rule by binding its SHA-256 digest to VALIDATE_AND_EXECUTE execution mode and setting egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} lastCheckedAt
- * @param {ActionParam.PrimitiveType<"string">} ruleSource
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastEvaluatedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleName
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateValidationRule extends ActionDefinition<activateValidationRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateValidationRule';
-    description: 'Enable enforcement of a validation rule against search documents.';
+    description: 'Activate a validation rule by binding its SHA-256 digest to VALIDATE_AND_EXECUTE execution mode and setting egress posture.';
     displayName: 'Activate Validation Rule';
     modifiedEntities: {
       ValidationRule: {

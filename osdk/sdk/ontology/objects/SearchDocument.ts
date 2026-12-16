@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BoundedIndex } from './BoundedIndex.js';
-import type { ValidationRule } from './ValidationRule.js';
+import type { PostingsPlane } from './PostingsPlane.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +19,24 @@ import type {
 export namespace SearchDocument {
   export type PropertyKeys =
     | 'body'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'indexedAt'
+    | 'indexedTimestamp'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'score'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingRule: $SingleLinkAccessor<ValidationRule>;
-    readonly indexedDocuments: BoundedIndex.ObjectSet;
+    readonly containingIndex: $SingleLinkAccessor<BoundedIndex>;
+    readonly indexingPlane: $SingleLinkAccessor<PostingsPlane>;
   }
 
   export interface Props {
@@ -41,6 +46,12 @@ export namespace SearchDocument {
      *   display name: 'Body'
      */
     readonly body: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +85,33 @@ export namespace SearchDocument {
     /**
      *   property status: active
      *
-     *   display name: 'IndexedAt'
+     *   display name: 'IndexedTimestamp'
      */
-    readonly indexedAt: $PropType['timestamp'] | undefined;
+    readonly indexedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Score'
+     */
+    readonly score: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +160,7 @@ export interface SearchDocument extends $ObjectTypeDefinition {
     strictProps: SearchDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SearchDocument';
-    description: 'A document record in the in-memory corpus indexed by search.model.';
+    description: 'An indexed document record containing title and body fields, scored by the search model over the corpus.';
     displayName: 'Search Document';
     icon: {
       type: 'blueprint';
@@ -134,14 +169,14 @@ export interface SearchDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingRule: $ObjectMetadata.Link<ValidationRule, false>;
-      indexedDocuments: $ObjectMetadata.Link<BoundedIndex, true>;
+      containingIndex: $ObjectMetadata.Link<BoundedIndex, false>;
+      indexingPlane: $ObjectMetadata.Link<PostingsPlane, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -153,6 +188,12 @@ export interface SearchDocument extends $ObjectTypeDefinition {
        *   display name: 'Body'
        */
       body: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +227,33 @@ export interface SearchDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IndexedAt'
+       *   display name: 'IndexedTimestamp'
        */
-      indexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      indexedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Score'
+       */
+      score: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

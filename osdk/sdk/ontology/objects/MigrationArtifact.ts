@@ -17,28 +17,39 @@ import type {
 
 export namespace MigrationArtifact {
   export type PropertyKeys =
-    | 'appliedAt'
+    | 'appliedTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'migrationName'
+    | 'isApplied'
+    | 'migrationType'
+    | 'migrationVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackAvailable'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
-    readonly modifiedIndexes: BoundedIndex.ObjectSet;
+    readonly migratedIndexes: BoundedIndex.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppliedAt'
+     *   display name: 'AppliedTimestamp'
      */
-    readonly appliedAt: $PropType['timestamp'] | undefined;
+    readonly appliedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +83,39 @@ export namespace MigrationArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'MigrationName'
+     *   display name: 'IsApplied'
      */
-    readonly migrationName: $PropType['string'] | undefined;
+    readonly isApplied: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MigrationType'
+     */
+    readonly migrationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MigrationVersion'
+     */
+    readonly migrationVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackAvailable'
+     */
+    readonly rollbackAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -87,12 +128,6 @@ export namespace MigrationArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +158,7 @@ export interface MigrationArtifact extends $ObjectTypeDefinition {
     strictProps: MigrationArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationArtifact';
-    description: 'A versioned migration EDN file describing schema or structure changes.';
+    description: 'A versioned EDN migration artifact for bounded index and search machinery transitions.';
     displayName: 'Migration Artifact';
     icon: {
       type: 'blueprint';
@@ -132,13 +167,13 @@ export interface MigrationArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      modifiedIndexes: $ObjectMetadata.Link<BoundedIndex, true>;
+      migratedIndexes: $ObjectMetadata.Link<BoundedIndex, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +182,15 @@ export interface MigrationArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppliedAt'
+       *   display name: 'AppliedTimestamp'
        */
-      appliedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      appliedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +224,39 @@ export interface MigrationArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigrationName'
+       *   display name: 'IsApplied'
        */
-      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      isApplied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MigrationType'
+       */
+      migrationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MigrationVersion'
+       */
+      migrationVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackAvailable'
+       */
+      rollbackAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,12 +269,6 @@ export interface MigrationArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.MigrationArtifact';
     status: 'ACTIVE';

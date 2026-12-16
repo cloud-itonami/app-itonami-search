@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamisearch.ontology
+(ontology cloud.itonami.boundedsearchontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-search")
-  (:iri-base "https://itonami.cloud/ns/itonami-search#")
+  (:iri-base "https://itonami.cloud/ns/bounded-search-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-search/SearchDocument
+  (class :bounded-search-ontology/BoundedIndex
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/title :itonami-search/body :itonami-search/indexedAt])
-    (:invariant "Entry count must not exceed 31; all keys must be closed keyword members.")
-    (:meaning "Canonical bounded typed-map structure with ≤31 entries used in bounded_index.kotoba."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/indexName :bounded-search-ontology/entryCount :bounded-search-ontology/fieldWeightTable :bounded-search-ontology/isRebuildable :bounded-search-ontology/lastRebuildTimestamp])
+    (:invariant "entryCount <= 31 AND all keys are closed-keyword members")
+    (:meaning "Canonical bounded typed-map structure constraining index entries to 31 or fewer with closed keyword membership."))
 
-  (class :itonami-search/BoundedIndex
+  (class :bounded-search-ontology/BoundedSearchKernel
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/entryCount :itonami-search/isClosed :itonami-search/compiledAt])
-    (:invariant "Any key not in the closed set must be rejected at construction time.")
-    (:meaning "Enforces that only a fixed set of keywords may appear as map keys."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/kernelVersion :bounded-search-ontology/backendJsBrowser :bounded-search-ontology/backendWasm32 :bounded-search-ontology/compiledTimestamp :bounded-search-ontology/queryCostModel])
+    (:invariant "all term postings are sorted ascending AND intersection yields valid document subsets")
+    (:meaning "Ensures postings plane maintains sorted doc-id lists per term with intersection-based AND query semantics."))
 
-  (class :itonami-search/PostingsPlane
+  (class :bounded-search-ontology/PostingsPlane
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/termCount :itonami-search/queryCost :itonami-search/rebuiltAt])
-    (:invariant "Intersection result must be a subset of both input posting lists.")
-    (:meaning "Computes AND queries by intersecting sorted doc-id lists from the postings plane."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/termCount :bounded-search-ontology/documentCount :bounded-search-ontology/isRebuildable :bounded-search-ontology/lastRebuildTimestamp :bounded-search-ontology/intersectionEnabled])
+    (:invariant "kernelOutput(js-browser) == kernelOutput(wasm32) for all valid inputs")
+    (:meaning "Guarantees behavioral parity between js-browser and wasm32 backend executions of the bounded search kernel."))
 
-  (class :itonami-search/BoundedSearchKernel
+  (class :bounded-search-ontology/SearchDocument
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/backend :itonami-search/isVerified :itonami-search/verifiedAt])
-    (:invariant "For any test input, model score and kernel score must match within floating-point tolerance.")
-    (:meaning "Ensures CLJC model and Kotoba kernel produce identical results for the same input."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/title :bounded-search-ontology/body :bounded-search-ontology/score :bounded-search-ontology/indexedTimestamp :bounded-search-ontology/isActive])
+    (:invariant "isApplied implies rollbackAvailable OR migrationVersion is terminal")
+    (:meaning "Ensures migration artifacts are applied atomically with rollback capability preserved."))
 
-  (class :itonami-search/ValidationRule
+  (class :bounded-search-ontology/ValidationRule
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/ruleSource :itonami-search/isActive :itonami-search/lastCheckedAt])
-    (:invariant "Verification requires RUNNING the artifact, not merely compiling it.")
-    (:meaning "Confirms a compiled artifact runs correctly on both js-browser and wasm32 backends."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/ruleName :bounded-search-ontology/lastEvaluatedTimestamp :bounded-search-ontology/statusLabel])
+    (:invariant "executionMode == VALIDATE_AND_EXECUTE implies validationDigest is non-empty AND egressPermitted is explicitly set")
+    (:meaning "Binds SHA-256 validation digest to execution mode admission, preventing unauthorized VALIDATE_AND_EXECUTE transitions."))
 
-  (class :itonami-search/MigrationArtifact
+  (class :bounded-search-ontology/MigrationArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-search/DomainGovernedArtifact])
-    (:primary-key :itonami-search/entityId)
-    (:required [:itonami-search/entityId :itonami-search/migrationName :itonami-search/version :itonami-search/appliedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bounded-search-ontology/entityId)
+    (:required [:bounded-search-ontology/entityId :bounded-search-ontology/migrationVersion :bounded-search-ontology/migrationType :bounded-search-ontology/isApplied :bounded-search-ontology/appliedTimestamp :bounded-search-ontology/rollbackAvailable])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A versioned migration EDN file describing schema or structure changes."))
+    (:meaning "A versioned EDN migration artifact for bounded index and search machinery transitions."))
 
-  (relation :itonami-search/documentBelongsToIndex
-    (:from :itonami-search/SearchDocument)
-    (:to :itonami-search/BoundedIndex)
-    (:foreign-key :itonami-search/entityId))
+  (relation :bounded-search-ontology/containsSearchDocument
+    (:from :bounded-search-ontology/BoundedIndex)
+    (:to :bounded-search-ontology/SearchDocument)
+    (:foreign-key :bounded-search-ontology/entityId))
 
-  (relation :itonami-search/postingsPlaneServesIndex
-    (:from :itonami-search/PostingsPlane)
-    (:to :itonami-search/BoundedIndex)
-    (:foreign-key :itonami-search/entityId))
+  (relation :bounded-search-ontology/indexesViaPostingsPlane
+    (:from :bounded-search-ontology/PostingsPlane)
+    (:to :bounded-search-ontology/SearchDocument)
+    (:foreign-key :bounded-search-ontology/entityId))
 
-  (relation :itonami-search/kernelValidatesKernel
-    (:from :itonami-search/BoundedSearchKernel)
-    (:to :itonami-search/BoundedIndex)
-    (:foreign-key :itonami-search/entityId))
+  (relation :bounded-search-ontology/validatesBoundedKernel
+    (:from :bounded-search-ontology/ValidationRule)
+    (:to :bounded-search-ontology/BoundedSearchKernel)
+    (:foreign-key :bounded-search-ontology/entityId))
 
-  (relation :itonami-search/ruleGovernsDocument
-    (:from :itonami-search/ValidationRule)
-    (:to :itonami-search/SearchDocument)
-    (:foreign-key :itonami-search/entityId))
+  (relation :bounded-search-ontology/migratesBoundedIndex
+    (:from :bounded-search-ontology/MigrationArtifact)
+    (:to :bounded-search-ontology/BoundedIndex)
+    (:foreign-key :bounded-search-ontology/entityId))
 
-  (relation :itonami-search/migrationModifiesIndex
-    (:from :itonami-search/MigrationArtifact)
-    (:to :itonami-search/BoundedIndex)
-    (:foreign-key :itonami-search/entityId))
+  (relation :bounded-search-ontology/servesViaPostingsPlane
+    (:from :bounded-search-ontology/BoundedSearchKernel)
+    (:to :bounded-search-ontology/PostingsPlane)
+    (:foreign-key :bounded-search-ontology/entityId))
 
-  (action :itonami-search/rebuild-postings-plane
-    (:target :itonami-search/PostingsPlane)
+  (cross-relation :bounded-search-ontology/boundedSearchOntologyToRepositoryAnchor
+    (:from :bounded-search-ontology/BoundedIndex)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :bounded-search-ontology/repositoryAnchorId))
+
+  (cross-relation :bounded-search-ontology/boundedSearchOntologyToCanonicalParent
+    (:from :bounded-search-ontology/BoundedIndex)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :bounded-search-ontology/canonicalTargetId))
+
+  (action :bounded-search-ontology/index-search-document
+    (:target :bounded-search-ontology/SearchDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Rebuild the postings serving plane from documents or datoms."))
+    (:meaning "Index a new search document into the bounded index and update the postings plane with term-to-doc-id mappings."))
 
-  (action :itonami-search/verify-bounded-kernel
-    (:target :itonami-search/BoundedSearchKernel)
+  (action :bounded-search-ontology/rebuild-postings-plane
+    (:target :bounded-search-ontology/PostingsPlane)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run the compiled kernel artifact on the target backend to verify correctness."))
+    (:meaning "Rebuild the entire postings plane from source documents or datoms, resetting term-to-sorted-doc-id mappings."))
 
-  (action :itonami-search/apply-migration
-    (:target :itonami-search/MigrationArtifact)
+  (action :bounded-search-ontology/verify-bounded-kernel
+    (:target :bounded-search-ontology/BoundedSearchKernel)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply a versioned migration EDN to the bounded index structure."))
+    (:meaning "Run the compiled kernel artifact on both js-browser and wasm32 backends to verify correctness by execution, not compilation."))
 
-  (action :itonami-search/activate-validation-rule
-    (:target :itonami-search/ValidationRule)
+  (action :bounded-search-ontology/apply-migration
+    (:target :bounded-search-ontology/MigrationArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enable enforcement of a validation rule against search documents."))
+    (:meaning "Apply a versioned EDN migration artifact to the target bounded index or search machinery environment."))
 
-  (action :itonami-search/index-search-document
-    (:target :itonami-search/SearchDocument)
+  (action :bounded-search-ontology/activate-validation-rule
+    (:target :bounded-search-ontology/ValidationRule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Add or update a document in the in-memory corpus for scoring."))
+    (:meaning "Activate a validation rule by binding its SHA-256 digest to VALIDATE_AND_EXECUTE execution mode and setting egress posture."))
 
 )
