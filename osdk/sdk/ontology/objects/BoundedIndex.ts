@@ -2,9 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SearchDocument } from './SearchDocument.js';
-import type { PostingsPlane } from './PostingsPlane.js';
-import type { BoundedSearchKernel } from './BoundedSearchKernel.js';
 import type { MigrationArtifact } from './MigrationArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,31 +20,36 @@ import type {
 
 export namespace BoundedIndex {
   export type PropertyKeys =
-    | 'compiledAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'entryCount'
     | 'executionMode'
+    | 'fieldWeightTable'
     | 'governanceStatus'
-    | 'isClosed'
+    | 'indexName'
+    | 'isRebuildable'
+    | 'lastRebuildTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly modifyingMigration: $SingleLinkAccessor<MigrationArtifact>;
-    readonly owningIndex: $SingleLinkAccessor<SearchDocument>;
-    readonly servingPlane: $SingleLinkAccessor<PostingsPlane>;
-    readonly validatingKernel: $SingleLinkAccessor<BoundedSearchKernel>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly searchDocuments: SearchDocument.ObjectSet;
+    readonly sourceMigration: $SingleLinkAccessor<MigrationArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompiledAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +83,45 @@ export namespace BoundedIndex {
     /**
      *   property status: active
      *
+     *   display name: 'FieldWeightTable'
+     */
+    readonly fieldWeightTable: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsClosed'
+     *   display name: 'IndexName'
      */
-    readonly isClosed: $PropType['boolean'] | undefined;
+    readonly indexName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsRebuildable'
+     */
+    readonly isRebuildable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastRebuildTimestamp'
+     */
+    readonly lastRebuildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -129,7 +164,7 @@ export interface BoundedIndex extends $ObjectTypeDefinition {
     strictProps: BoundedIndex.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BoundedIndex';
-    description: 'The name-keyed document registry and closed field-weight table from bounded_index.kotoba.';
+    description: 'A name-keyed document registry with a closed field-weight table, bounded to 31 entries per the kotoba typed-map constraint.';
     displayName: 'Bounded Index';
     icon: {
       type: 'blueprint';
@@ -138,16 +173,16 @@ export interface BoundedIndex extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      modifyingMigration: $ObjectMetadata.Link<MigrationArtifact, false>;
-      owningIndex: $ObjectMetadata.Link<SearchDocument, false>;
-      servingPlane: $ObjectMetadata.Link<PostingsPlane, false>;
-      validatingKernel: $ObjectMetadata.Link<BoundedSearchKernel, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      searchDocuments: $ObjectMetadata.Link<SearchDocument, true>;
+      sourceMigration: $ObjectMetadata.Link<MigrationArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -156,9 +191,9 @@ export interface BoundedIndex extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompiledAt'
+       *   display name: 'CanonicalTargetId'
        */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,15 +227,45 @@ export interface BoundedIndex extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FieldWeightTable'
+       */
+      fieldWeightTable: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsClosed'
+       *   display name: 'IndexName'
        */
-      isClosed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      indexName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsRebuildable'
+       */
+      isRebuildable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastRebuildTimestamp'
+       */
+      lastRebuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

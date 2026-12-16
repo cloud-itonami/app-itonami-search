@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SearchDocument } from './SearchDocument.js';
+import type { BoundedSearchKernel } from './BoundedSearchKernel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,22 +17,31 @@ import type {
 
 export namespace ValidationRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastCheckedAt'
-    | 'ruleSource'
+    | 'lastEvaluatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleName'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedDocuments: SearchDocument.ObjectSet;
+    readonly validatedKernels: BoundedSearchKernel.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +75,33 @@ export namespace ValidationRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastEvaluatedTimestamp'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastEvaluatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCheckedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastCheckedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleSource'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleSource: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleName'
+     */
+    readonly ruleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +144,7 @@ export interface ValidationRule extends $ObjectTypeDefinition {
     strictProps: ValidationRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ValidationRule';
-    description: 'A validation rule from validate.cljk or validate.kotoba enforcing model invariants.';
+    description: 'A governed validation rule binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE execution modes via SHA-256 digest.';
     displayName: 'Validation Rule';
     icon: {
       type: 'blueprint';
@@ -132,18 +153,24 @@ export interface ValidationRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedDocuments: $ObjectMetadata.Link<SearchDocument, true>;
+      validatedKernels: $ObjectMetadata.Link<BoundedSearchKernel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +204,33 @@ export interface ValidationRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastEvaluatedTimestamp'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastEvaluatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCheckedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastCheckedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleSource'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleSource: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleName'
+       */
+      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

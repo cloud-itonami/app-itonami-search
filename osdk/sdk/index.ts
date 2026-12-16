@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BoundedIndex,
   BoundedSearchKernel,
+  RepositoryAnchor,
   MigrationArtifact,
+  SekaiShushuDomain,
   PostingsPlane,
   SearchDocument,
   ValidationRule,

@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appliedAt: {
-      displayName: 'AppliedAt';
+    appliedTimestamp: {
+      displayName: 'AppliedTimestamp';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,11 +53,41 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    migrationName: {
-      displayName: 'MigrationName';
+    isApplied: {
+      displayName: 'IsApplied';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    migrationType: {
+      displayName: 'MigrationType';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    migrationVersion: {
+      displayName: 'MigrationVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rollbackAvailable: {
+      displayName: 'RollbackAvailable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -65,19 +101,15 @@ export namespace applyMigration {
       nullable: false;
       type: 'string';
     };
-    version: {
-      displayName: 'Version';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Apply a versioned migration EDN to the bounded index structure.
+   * Apply a versioned EDN migration artifact to the target bounded index or search machinery environment.
    */
   export interface Params {
-    readonly appliedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly appliedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -89,19 +121,27 @@ export namespace applyMigration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationName: ActionParam.PrimitiveType<'string'>;
+    readonly isApplied: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly migrationType: ActionParam.PrimitiveType<'string'>;
+
+    readonly migrationVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rollbackAvailable?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly version: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Apply a versioned migration EDN to the bounded index structure.
+     * Apply a versioned EDN migration artifact to the target bounded index or search machinery environment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -116,27 +156,32 @@ export namespace applyMigration {
 }
 
 /**
- * Apply a versioned migration EDN to the bounded index structure.
+ * Apply a versioned EDN migration artifact to the target bounded index or search machinery environment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} appliedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [appliedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} migrationName
+ * @param {ActionParam.PrimitiveType<"boolean">} isApplied
+ * @param {ActionParam.PrimitiveType<"string">} migrationType
+ * @param {ActionParam.PrimitiveType<"string">} migrationVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [rollbackAvailable]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} version
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Apply a versioned migration EDN to the bounded index structure.';
+    description: 'Apply a versioned EDN migration artifact to the target bounded index or search machinery environment.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationArtifact: {

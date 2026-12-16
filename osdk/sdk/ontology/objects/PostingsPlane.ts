@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BoundedIndex } from './BoundedIndex.js';
+import type { SearchDocument } from './SearchDocument.js';
+import type { BoundedSearchKernel } from './BoundedSearchKernel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +18,46 @@ import type {
 
 export namespace PostingsPlane {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'documentCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'queryCost'
-    | 'rebuiltAt'
+    | 'intersectionEnabled'
+    | 'isRebuildable'
+    | 'lastRebuildTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'termCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly servedIndexes: BoundedIndex.ObjectSet;
+    readonly indexedDocuments: SearchDocument.ObjectSet;
+    readonly servedByKernel: $SingleLinkAccessor<BoundedSearchKernel>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentCount'
+     */
+    readonly documentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -66,15 +85,33 @@ export namespace PostingsPlane {
     /**
      *   property status: active
      *
-     *   display name: 'QueryCost'
+     *   display name: 'IntersectionEnabled'
      */
-    readonly queryCost: $PropType['double'] | undefined;
+    readonly intersectionEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RebuiltAt'
+     *   display name: 'IsRebuildable'
      */
-    readonly rebuiltAt: $PropType['timestamp'] | undefined;
+    readonly isRebuildable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastRebuildTimestamp'
+     */
+    readonly lastRebuildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,8 +160,8 @@ export interface PostingsPlane extends $ObjectTypeDefinition {
     strictProps: PostingsPlane.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PostingsPlane';
-    description: 'The :search serving plane mapping terms to sorted doc-ids with AND-by-intersection.';
-    displayName: 'Postings Serving Plane';
+    description: 'The serving plane mapping terms to sorted document IDs, supporting AND-by-intersection queries rebuildable from documents or datoms.';
+    displayName: 'Postings Plane';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -132,13 +169,14 @@ export interface PostingsPlane extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedIndexes: $ObjectMetadata.Link<BoundedIndex, true>;
+      indexedDocuments: $ObjectMetadata.Link<SearchDocument, true>;
+      servedByKernel: $ObjectMetadata.Link<BoundedSearchKernel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +185,21 @@ export interface PostingsPlane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentCount'
+       */
+      documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,15 +227,33 @@ export interface PostingsPlane extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QueryCost'
+       *   display name: 'IntersectionEnabled'
        */
-      queryCost: $PropertyDef<'double', 'nullable', 'single'>;
+      intersectionEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RebuiltAt'
+       *   display name: 'IsRebuildable'
        */
-      rebuiltAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRebuildable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastRebuildTimestamp'
+       */
+      lastRebuildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
